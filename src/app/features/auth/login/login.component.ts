@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -5,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { LoginRequest } from '../../../core/models/models';
 
 @Component({
   selector: 'app-login',
@@ -44,7 +46,7 @@ export class LoginComponent {
     }
 
     this.isLoading.set(true);
-    this.auth.login(this.form.getRawValue() as any).subscribe({
+    this.auth.login(this.form.getRawValue() as LoginRequest).subscribe({
       next: () => {
         this.toast.success('Welcome back!', 'You have been signed in successfully.');
         this.router.navigate(['/dashboard']);

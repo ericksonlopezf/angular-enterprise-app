@@ -1,21 +1,27 @@
+// Copyright © Erickson Lopez. MIT License.
 import { TestBed } from '@angular/core/testing';
-import { Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { authGuard, adminGuard, guestGuard } from './guards';
 
 describe('Guards', () => {
-  let authServiceSpy: jasmine.SpyObj<AuthService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let authServiceSpy: {
+    isAuthenticated: ReturnType<typeof vi.fn>;
+    isAdmin: ReturnType<typeof vi.fn>;
+  };
+  let routerSpy: { createUrlTree: ReturnType<typeof vi.fn> };
   let mockRoute: ActivatedRouteSnapshot;
   let mockState: RouterStateSnapshot;
 
   beforeEach(() => {
-    authServiceSpy = jasmine.createSpyObj('AuthService', [], {
-      isAuthenticated: jasmine.createSpy('isAuthenticated').and.returnValue(false),
-      isAdmin: jasmine.createSpy('isAdmin').and.returnValue(false)
-    });
-    routerSpy = jasmine.createSpyObj('Router', ['createUrlTree']);
-    routerSpy.createUrlTree.and.returnValue({} as any);
+    authServiceSpy = {
+      isAuthenticated: vi.fn().mockReturnValue(false),
+      isAdmin: vi.fn().mockReturnValue(false)
+    };
+    routerSpy = {
+      createUrlTree: vi.fn().mockReturnValue({} as UrlTree)
+    };
 
     mockRoute = {} as ActivatedRouteSnapshot;
     mockState = { url: '/products' } as RouterStateSnapshot;
@@ -28,19 +34,17 @@ describe('Guards', () => {
     });
   });
 
-  // ─── authGuard ────────────────────────────────────────────────────────────
-
   describe('authGuard', () => {
     it('should allow access when user is authenticated', () => {
-      (authServiceSpy.isAuthenticated as jasmine.Spy).and.returnValue(true);
+      authServiceSpy.isAuthenticated.mockReturnValue(true);
 
       const result = TestBed.runInInjectionContext(() => authGuard(mockRoute, mockState));
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should redirect to /auth/login when user is not authenticated', () => {
-      (authServiceSpy.isAuthenticated as jasmine.Spy).and.returnValue(false);
+      authServiceSpy.isAuthenticated.mockReturnValue(false);
 
       TestBed.runInInjectionContext(() => authGuard(mockRoute, mockState));
 
@@ -51,19 +55,17 @@ describe('Guards', () => {
     });
   });
 
-  // ─── adminGuard ───────────────────────────────────────────────────────────
-
   describe('adminGuard', () => {
     it('should allow access when user is admin', () => {
-      (authServiceSpy.isAdmin as jasmine.Spy).and.returnValue(true);
+      authServiceSpy.isAdmin.mockReturnValue(true);
 
       const result = TestBed.runInInjectionContext(() => adminGuard(mockRoute, mockState));
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should redirect to /dashboard when user is not admin', () => {
-      (authServiceSpy.isAdmin as jasmine.Spy).and.returnValue(false);
+      authServiceSpy.isAdmin.mockReturnValue(false);
 
       TestBed.runInInjectionContext(() => adminGuard(mockRoute, mockState));
 
@@ -71,19 +73,17 @@ describe('Guards', () => {
     });
   });
 
-  // ─── guestGuard ───────────────────────────────────────────────────────────
-
   describe('guestGuard', () => {
     it('should allow access when user is NOT authenticated', () => {
-      (authServiceSpy.isAuthenticated as jasmine.Spy).and.returnValue(false);
+      authServiceSpy.isAuthenticated.mockReturnValue(false);
 
       const result = TestBed.runInInjectionContext(() => guestGuard(mockRoute, mockState));
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should redirect to /dashboard when user IS authenticated', () => {
-      (authServiceSpy.isAuthenticated as jasmine.Spy).and.returnValue(true);
+      authServiceSpy.isAuthenticated.mockReturnValue(true);
 
       TestBed.runInInjectionContext(() => guestGuard(mockRoute, mockState));
 

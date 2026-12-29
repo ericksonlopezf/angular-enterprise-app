@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

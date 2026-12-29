@@ -1,10 +1,13 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ToastService, Toast } from './toast.service';
+// Copyright © Erickson Lopez. MIT License.
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { ToastService } from './toast.service';
 
 describe('ToastService', () => {
   let service: ToastService;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       providers: [ToastService]
     });
@@ -12,7 +15,9 @@ describe('ToastService', () => {
     service = TestBed.inject(ToastService);
   });
 
-  // ─── Initial state ──────────────────────────────────────────────────────────
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -21,8 +26,6 @@ describe('ToastService', () => {
   it('should start with empty toasts', () => {
     expect(service.toasts()).toEqual([]);
   });
-
-  // ─── Adding toasts ─────────────────────────────────────────────────────────
 
   it('should add a success toast', () => {
     service.success('Done', 'Operation completed');
@@ -71,8 +74,6 @@ describe('ToastService', () => {
     expect(ids[0]).not.toBe(ids[1]);
   });
 
-  // ─── Dismissing toasts ──────────────────────────────────────────────────────
-
   it('should dismiss a toast by ID', () => {
     service.success('Keep');
     service.error('Remove');
@@ -92,27 +93,25 @@ describe('ToastService', () => {
     expect(service.toasts().length).toBe(1);
   });
 
-  // ─── Auto-dismiss ──────────────────────────────────────────────────────────
-
-  it('should auto-dismiss success toast after default duration', fakeAsync(() => {
+  it('should auto-dismiss success toast after default duration', () => {
     service.success('Auto-dismiss');
 
     expect(service.toasts().length).toBe(1);
 
-    tick(4000); // default success duration
+    vi.advanceTimersByTime(4000);
 
     expect(service.toasts().length).toBe(0);
-  }));
+  });
 
-  it('should auto-dismiss error toast after default duration', fakeAsync(() => {
+  it('should auto-dismiss error toast after default duration', () => {
     service.error('Auto-dismiss error');
 
     expect(service.toasts().length).toBe(1);
 
-    tick(6000); // default error duration
+    vi.advanceTimersByTime(6000);
 
     expect(service.toasts().length).toBe(0);
-  }));
+  });
 
   it('should allow optional message parameter', () => {
     service.success('Title only');

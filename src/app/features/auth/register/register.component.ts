@@ -1,9 +1,11 @@
+// Copyright © Erickson Lopez. MIT License.
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { RegisterRequest } from '../../../core/models/models';
 
 @Component({
   selector: 'app-register',
@@ -41,7 +43,7 @@ export class RegisterComponent {
   submit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.isLoading.set(true);
-    this.auth.register(this.form.getRawValue() as any).subscribe({
+    this.auth.register(this.form.getRawValue() as RegisterRequest).subscribe({
       next: () => {
         this.toast.success('Account created!', 'Welcome to the Enterprise Portal.');
         this.router.navigate(['/dashboard']);

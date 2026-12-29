@@ -1,3 +1,4 @@
+# Copyright © Erickson Lopez. MIT License.
 # Editor configuration, see https://editorconfig.org
 root = true
 
@@ -15,3 +16,9 @@ ij_typescript_use_double_quotes = false
 [*.md]
 max_line_length = off
 trim_trailing_whitespace = false
+
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+

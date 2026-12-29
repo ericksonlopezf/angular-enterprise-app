@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastService, Toast } from '../../../core/services/toast.service';

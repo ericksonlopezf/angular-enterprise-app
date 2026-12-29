@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { inject, Injectable, signal } from '@angular/core';
 
 export interface Toast {

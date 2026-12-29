@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+// Copyright © Erickson Lopez. MIT License.
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from './shared/components/toast/toast.component';
 

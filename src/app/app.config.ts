@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';

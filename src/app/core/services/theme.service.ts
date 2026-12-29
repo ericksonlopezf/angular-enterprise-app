@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { Injectable, effect, signal } from '@angular/core';
 
 export type Theme = 'light' | 'dark';
@@ -10,8 +11,7 @@ export class ThemeService {
 
   constructor() {
     this.initializeTheme();
-    
-    // Automatically update the document class when the theme signal changes
+
     effect(() => {
       const current = this.theme();
       if (current === 'dark') {
@@ -28,11 +28,9 @@ export class ThemeService {
     if (savedTheme) {
       this.theme.set(savedTheme);
     } else {
-      // Check OS preference
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
         this.theme.set('light');
       } else {
-        // Default to dark as per original design
         this.theme.set('dark');
       }
     }

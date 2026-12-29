@@ -1,6 +1,5 @@
 <div class="p-6 space-y-6 animate-fade-in">
 
-  <!-- Header -->
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-2xl font-bold text-surface-900 dark:text-white">Products</h1>
@@ -16,7 +15,6 @@
     </button>
   </div>
 
-  <!-- Search & Filters -->
   <div class="glass-card p-4 flex items-center gap-4">
     <div class="relative flex-1">
       <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400 dark:text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,16 +28,14 @@
         [(ngModel)]="searchQuery"
         (ngModelChange)="onSearch($event)">
     </div>
-    <select class="input-field w-auto" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+    <select class="input-field w-auto" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
       <option value="10">10 / page</option>
       <option value="20">20 / page</option>
       <option value="50">50 / page</option>
     </select>
   </div>
 
-  <!-- Table -->
   <div class="glass-card overflow-hidden">
-    <!-- Loading overlay -->
     @if (isLoading()) {
       <div class="flex items-center justify-center py-20">
         <div class="flex flex-col items-center gap-3">
@@ -115,7 +111,6 @@
         </tbody>
       </table>
 
-      <!-- Pagination -->
       @if ((data()?.totalPages ?? 0) > 1) {
         <div class="flex items-center justify-between px-4 py-3 border-t border-surface-200/50 dark:border-white/10">
           <p class="text-xs text-surface-500 dark:text-white/40">
@@ -144,10 +139,9 @@
   </div>
 </div>
 
-<!-- Create Product Modal -->
 @if (showModal()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
-    <div class="absolute inset-0 bg-surface-900/40 dark:bg-black/60 backdrop-blur-sm" (click)="closeModal()"></div>
+    <div class="absolute inset-0 bg-surface-900/40 dark:bg-black/60 backdrop-blur-xs" (click)="closeModal()"></div>
     <div class="relative glass-card p-6 w-full max-w-lg animate-slide-up">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-white">New Product</h2>

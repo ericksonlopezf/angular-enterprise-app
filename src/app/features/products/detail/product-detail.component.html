@@ -1,5 +1,4 @@
 <div class="p-6 max-w-3xl mx-auto animate-fade-in">
-  <!-- Back -->
   <a routerLink="/products" class="inline-flex items-center gap-2 text-surface-400 dark:text-white/40 hover:text-surface-900 dark:hover:text-white text-sm mb-6 transition-colors">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -15,7 +14,6 @@
       </svg>
     </div>
   } @else if (product()) {
-    <!-- Product header -->
     <div class="glass-card p-6 mb-4">
       <div class="flex items-start justify-between">
         <div>
@@ -47,7 +45,6 @@
       </div>
     </div>
 
-    <!-- Edit form -->
     <div class="glass-card p-6 mb-4">
       <h2 class="text-sm font-semibold text-surface-500 dark:text-white/70 uppercase tracking-wider mb-4">Edit Details</h2>
       <form [formGroup]="editForm" (ngSubmit)="submitEdit()" class="space-y-4">
@@ -71,7 +68,6 @@
       </form>
     </div>
 
-    <!-- Stock adjustment -->
     <div class="glass-card p-6">
       <h2 class="text-sm font-semibold text-surface-500 dark:text-white/70 uppercase tracking-wider mb-4">Adjust Stock</h2>
       <div class="flex items-center gap-3">

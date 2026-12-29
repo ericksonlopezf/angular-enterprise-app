@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { inject, Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -15,8 +16,6 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  // ─── Signals ───────────────────────────────────────────────────────────────
-
   private readonly _user = signal<UserInfo | null>(this.loadUser());
   private readonly _isRefreshing = new BehaviorSubject<boolean>(false);
 
@@ -27,8 +26,6 @@ export class AuthService {
     const u = this._user();
     return u ? `${u.firstName} ${u.lastName}` : '';
   });
-
-  // ─── Auth operations ───────────────────────────────────────────────────────
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, request).pipe(
@@ -63,8 +60,6 @@ export class AuthService {
     );
   }
 
-  // ─── Token accessors ───────────────────────────────────────────────────────
-
   getAccessToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
@@ -80,8 +75,6 @@ export class AuthService {
   setRefreshing(value: boolean): void {
     this._isRefreshing.next(value);
   }
-
-  // ─── Private ───────────────────────────────────────────────────────────────
 
   private handleAuthResponse(response: AuthResponse): void {
     localStorage.setItem(TOKEN_KEY, response.accessToken);

@@ -1,10 +1,11 @@
+// Copyright © Erickson Lopez. MIT License.
 import { Component, inject, signal, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductService } from '../../../core/services/product.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Product } from '../../../core/models/models';
+import { Product, UpdateProductRequest } from '../../../core/models/models';
 
 @Component({
   selector: 'app-product-detail',
@@ -51,11 +52,12 @@ export class ProductDetailComponent implements OnInit {
   submitEdit(): void {
     if (this.editForm.invalid) return;
     this.isSavingEdit.set(true);
-    this.productService.update(this.id, this.editForm.getRawValue() as any).subscribe({
+    const payload = this.editForm.getRawValue() as UpdateProductRequest;
+    this.productService.update(this.id, payload).subscribe({
       next: () => {
         this.isSavingEdit.set(false);
         this.toast.success('Product updated');
-        this.product.update(p => p ? { ...p, ...this.editForm.getRawValue() as any } : p);
+        this.product.update(p => p ? { ...p, ...payload } : p);
       },
       error: err => {
         this.isSavingEdit.set(false);

@@ -1,5 +1,6 @@
+// Copyright © Erickson Lopez. MIT License.
 export const environment = {
   production: true,
-  apiUrl: 'https://tu-api.example.com/api',
+  apiUrl: 'https://api.example.com/api',
   useMockBackend: false
 };

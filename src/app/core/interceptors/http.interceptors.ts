@@ -1,8 +1,11 @@
+// Copyright © Erickson Lopez. MIT License.
 import { inject } from '@angular/core';
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
-import { catchError, switchMap, filter, take, throwError } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
-import { Router } from '@angular/router';
+import { extractApiErrorMessage } from '../models/error-utils';
+
+export { extractApiErrorMessage };
 
 /**
  * JWT Interceptor:
@@ -12,10 +15,12 @@ import { Router } from '@angular/router';
  */
 export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
   const auth = inject(AuthService);
-  const router = inject(Router);
 
   const token = auth.getAccessToken();
-  const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+  const isAuthEndpoint =
+    req.url.includes('/auth/login') ||
+    req.url.includes('/auth/register') ||
+    req.url.includes('/auth/refresh');
 
   if (!token || isAuthEndpoint) {
     return next(req);
@@ -31,10 +36,11 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
         return throwError(() => error);
       }
 
-      if (auth.getAccessToken() !== token) {
+      const currentToken = auth.getAccessToken();
+      if (currentToken && currentToken !== token) {
         // Token was already refreshed by a concurrent request — retry with new token
         const retryReq = req.clone({
-          setHeaders: { Authorization: `Bearer ${auth.getAccessToken()}` }
+          setHeaders: { Authorization: `Bearer ${currentToken}` }
         });
         return next(retryReq);
       }
@@ -66,20 +72,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, nex
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      let message = 'An unexpected error occurred.';
-
-      if (error.error?.detail) {
-        message = error.error.detail;
-      } else if (error.error?.title) {
-        message = error.error.title;
-      } else if (error.status === 0) {
-        message = 'Unable to reach the server. Check your connection.';
-      } else if (error.status === 403) {
-        message = 'You do not have permission to perform this action.';
-      } else if (error.status === 404) {
-        message = 'The requested resource was not found.';
-      }
-
+      const message = extractApiErrorMessage(error);
       return throwError(() => ({ ...error, userMessage: message }));
     })
   );

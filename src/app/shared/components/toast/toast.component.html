@@ -4,7 +4,6 @@
       class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-xl animate-slide-in-right backdrop-blur-xl"
       [class]="getClasses(toast)">
 
-      <!-- Icon -->
       <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" [class]="getIconBg(toast)">
         @switch (toast.type) {
           @case ('success') { <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> }
@@ -14,7 +13,6 @@
         }
       </div>
 
-      <!-- Content -->
       <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold text-white">{{ toast.title }}</p>
         @if (toast.message) {
@@ -22,7 +20,6 @@
         }
       </div>
 
-      <!-- Dismiss -->
       <button
         class="shrink-0 btn-icon text-white/40 hover:text-white"
         (click)="toastService.dismiss(toast.id)">

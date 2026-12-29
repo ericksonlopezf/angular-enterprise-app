@@ -1,14 +1,16 @@
+// Copyright © Erickson Lopez. MIT License.
 import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { AuthResponse, UserInfo } from '../models/models';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let httpSpy: jasmine.SpyObj<HttpClient>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let httpSpy: { post: ReturnType<typeof vi.fn> };
+  let routerSpy: { navigate: ReturnType<typeof vi.fn> };
 
   const mockUser: UserInfo = {
     id: '1',
@@ -34,11 +36,18 @@ describe('AuthService', () => {
   };
 
   beforeEach(() => {
-    httpSpy = jasmine.createSpyObj('HttpClient', ['post']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    httpSpy = { post: vi.fn() };
+    routerSpy = { navigate: vi.fn() };
 
-    // Clear localStorage before each test
-    localStorage.clear();
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => { store.set(key, String(value)); },
+      removeItem: (key: string) => { store.delete(key); },
+      clear: () => { store.clear(); },
+      key: (index: number) => Array.from(store.keys())[index] ?? null,
+      get length() { return store.size; }
+    } satisfies Storage);
 
     TestBed.configureTestingModule({
       providers: [
@@ -52,10 +61,8 @@ describe('AuthService', () => {
   });
 
   afterEach(() => {
-    localStorage.clear();
+    vi.unstubAllGlobals();
   });
-
-  // ─── Initial state ──────────────────────────────────────────────────────────
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -63,21 +70,19 @@ describe('AuthService', () => {
 
   it('should start with null user when localStorage is empty', () => {
     expect(service.user()).toBeNull();
-    expect(service.isAuthenticated()).toBeFalse();
+    expect(service.isAuthenticated()).toBe(false);
   });
 
-  // ─── Signals ────────────────────────────────────────────────────────────────
-
   it('isAuthenticated should return true after login', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
 
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
-    expect(service.isAuthenticated()).toBeTrue();
+    expect(service.isAuthenticated()).toBe(true);
   });
 
   it('displayName should return full name after login', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
 
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
@@ -85,26 +90,24 @@ describe('AuthService', () => {
   });
 
   it('isAdmin should return false for regular user', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
 
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
-    expect(service.isAdmin()).toBeFalse();
+    expect(service.isAdmin()).toBe(false);
   });
 
   it('isAdmin should return true for admin user', () => {
     const adminResponse: AuthResponse = { ...mockAuthResponse, user: mockAdminUser };
-    httpSpy.post.and.returnValue(of(adminResponse));
+    httpSpy.post.mockReturnValue(of(adminResponse));
 
     service.login({ email: 'admin@example.com', password: 'password' }).subscribe();
 
-    expect(service.isAdmin()).toBeTrue();
+    expect(service.isAdmin()).toBe(true);
   });
 
-  // ─── Login ──────────────────────────────────────────────────────────────────
-
   it('login should store tokens in localStorage', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
 
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
@@ -113,7 +116,7 @@ describe('AuthService', () => {
   });
 
   it('login should store user info in localStorage', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
 
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
@@ -121,10 +124,8 @@ describe('AuthService', () => {
     expect(stored.email).toBe('test@example.com');
   });
 
-  // ─── Logout ─────────────────────────────────────────────────────────────────
-
   it('logout should clear localStorage and reset user signal', () => {
-    httpSpy.post.and.returnValue(of(mockAuthResponse));
+    httpSpy.post.mockReturnValue(of(mockAuthResponse));
     service.login({ email: 'test@example.com', password: 'password' }).subscribe();
 
     service.logout();
@@ -133,7 +134,7 @@ describe('AuthService', () => {
     expect(localStorage.getItem('refresh_token')).toBeNull();
     expect(localStorage.getItem('user_info')).toBeNull();
     expect(service.user()).toBeNull();
-    expect(service.isAuthenticated()).toBeFalse();
+    expect(service.isAuthenticated()).toBe(false);
   });
 
   it('logout should navigate to /auth/login', () => {
@@ -141,8 +142,6 @@ describe('AuthService', () => {
 
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
   });
-
-  // ─── Token accessors ────────────────────────────────────────────────────────
 
   it('getAccessToken should return stored token', () => {
     localStorage.setItem('access_token', 'my-token');
@@ -160,8 +159,6 @@ describe('AuthService', () => {
     expect(service.getAccessToken()).toBeNull();
   });
 
-  // ─── Refresh token ──────────────────────────────────────────────────────────
-
   it('refreshToken should update tokens on success', () => {
     localStorage.setItem('refresh_token', 'old-refresh-token');
     const newResponse: AuthResponse = {
@@ -169,7 +166,7 @@ describe('AuthService', () => {
       accessToken: 'new-access-token',
       refreshToken: 'new-refresh-token'
     };
-    httpSpy.post.and.returnValue(of(newResponse));
+    httpSpy.post.mockReturnValue(of(newResponse));
 
     service.refreshToken().subscribe();
 
@@ -179,11 +176,11 @@ describe('AuthService', () => {
 
   it('refreshToken should logout on failure', () => {
     localStorage.setItem('refresh_token', 'old-refresh-token');
-    httpSpy.post.and.returnValue(throwError(() => new Error('Refresh failed')));
+    httpSpy.post.mockReturnValue(throwError(() => new Error('Refresh failed')));
 
     service.refreshToken().subscribe({
       error: () => {
-        expect(service.isAuthenticated()).toBeFalse();
+        expect(service.isAuthenticated()).toBe(false);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
       }
     });

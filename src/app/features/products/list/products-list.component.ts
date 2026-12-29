@@ -1,8 +1,10 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+// Copyright © Erickson Lopez. MIT License.
+import { Component, DestroyRef, inject, signal, computed, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormsModule, ReactiveFormsModule, FormBuilder } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { ProductService } from '../../../core/services/product.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Product, PagedList, CreateProductRequest } from '../../../core/models/models';
@@ -17,8 +19,8 @@ export class ProductsListComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly search$ = new Subject<string>();
-  private readonly destroy$ = new Subject<void>();
 
   readonly Math = Math;
   readonly data = signal<PagedList<Product> | null>(null);
@@ -41,8 +43,10 @@ export class ProductsListComponent implements OnInit {
   });
 
   readonly createForm = this.fb.group({
-    name: ['', []], description: ['', []],
-    price: [null as number | null, []], initialStock: [0, []]
+    name: ['', [Validators.required, Validators.maxLength(200)]],
+    description: ['', []],
+    price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    initialStock: [0, [Validators.required, Validators.min(0)]]
   });
 
   ngOnInit(): void {
@@ -52,7 +56,7 @@ export class ProductsListComponent implements OnInit {
     this.search$.pipe(
       debounceTime(350),
       distinctUntilChanged(),
-      takeUntil(this.destroy$)
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe(() => {
       this.currentPage.set(1);
       this.load();
@@ -78,7 +82,7 @@ export class ProductsListComponent implements OnInit {
   }
 
   onSearch(value: string): void { this.search$.next(value); }
-  onPageSizeChange(_: any): void { this.currentPage.set(1); this.load(); }
+  onPageSizeChange(): void { this.currentPage.set(1); this.load(); }
   goToPage(page: number): void { this.currentPage.set(page); this.load(); }
 
   openCreateModal(): void { this.showModal.set(true); }

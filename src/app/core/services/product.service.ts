@@ -1,3 +1,4 @@
+// Copyright © Erickson Lopez. MIT License.
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,7 +13,6 @@ export class ProductService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/products`;
 
-  // Loading state signals
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
 

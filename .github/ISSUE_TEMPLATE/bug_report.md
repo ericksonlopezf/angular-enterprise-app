@@ -27,7 +27,8 @@ A clear and concise description of what actually happened.
 ## Environment
 
 - OS: [e.g. Windows 11, macOS 15, Ubuntu 24.04]
-- Version: [e.g. 1.0.0]
+- Version: [e.g. 2.0.0]
+- Environment: [e.g. `useMockBackend: true` or `dotnet-enterprise-api` `v2.0.0`]
 
 ## Additional Context
 

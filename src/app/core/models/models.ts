@@ -1,5 +1,4 @@
-// ─── Auth models ──────────────────────────────────────────────────────────────
-
+// Copyright © Erickson Lopez. MIT License.
 export interface LoginRequest {
   email: string;
   password: string;
@@ -26,8 +25,6 @@ export interface UserInfo {
   lastName: string;
   roles: string[];
 }
-
-// ─── Product models ───────────────────────────────────────────────────────────
 
 export interface Product {
   id: string;
@@ -56,16 +53,80 @@ export interface AdjustStockRequest {
   quantity: number;
 }
 
-// ─── Pagination models ────────────────────────────────────────────────────────
+export interface CreateOrderLineItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  currency: string;
+}
+
+export interface CreateOrderCommand {
+  customerId: string;
+  items: CreateOrderLineItem[];
+}
+
+export interface CreateOrderResultDto {
+  orderId: string;
+  customerId: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+}
+
+export interface OrderDetailsDto {
+  id: string;
+  tenantId: string;
+  customerId: string;
+  status: string;
+  totalAmount: number;
+  currency: string;
+  createdAt: string;
+  lines: OrderLineDto[];
+}
+
+export interface OrderLineDto {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  currency: string;
+}
+
+export interface ReceiveStockCommand {
+  productId: string;
+  warehouseCode: string;
+  quantity: number;
+}
+
+export interface KardexMovementInput {
+  productId: string;
+  warehouseCode: string;
+  movementType: string;
+  quantity: number;
+}
+
+export interface BatchKardexCommand {
+  movements: KardexMovementInput[];
+}
+
+export interface CurrentTenantResponse {
+  tenantId: string;
+  isActive: boolean;
+  timestampUtc: string;
+}
 
 export interface PagedList<T> {
   items: T[];
   totalCount: number;
-  pageNumber: number;
+  page: number;
   pageSize: number;
   totalPages: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;
+  nextPageUrl?: string;
+  previousPageUrl?: string;
 }
 
 export interface PaginationParams {
@@ -74,11 +135,12 @@ export interface PaginationParams {
   search?: string;
 }
 
-// ─── API models ───────────────────────────────────────────────────────────────
-
 export interface ApiError {
+  type?: string;
   title: string;
   status: number;
   detail?: string;
+  instance?: string;
+  traceId?: string;
   errors?: Record<string, string[]>;
 }
