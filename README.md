@@ -71,7 +71,7 @@ For full architectural invariants, interceptor pipelines, and Mermaid diagrams, 
 ### Signals vs. RxJS Separation
 
 - **Angular Signals** govern synchronous UI and application state: `AuthService` (`user`, `isAuthenticated`, `isAdmin`, `displayName`), `ProductService` (`isLoading`, `isSaving`), `OrderService` (`isLoading`, `isSubmitting`, `lastCreatedOrder`), `InventoryService` (`isProcessing`, `lastBatchCount`), `TenantService` (`activeTenantId`, `tenantInfo`), `ThemeService` (`theme` + `effect()` synchronizing `.dark` class and `localStorage`), and `ToastService` (`toasts`).
-- **RxJS 7** is reserved strictly for asynchronous HTTP streams (`HttpClient`), functional interceptor pipelines (`jwtInterceptor`, `errorInterceptor`, `mockInterceptor`), debounced search (`Subject` + `debounceTime(350)` + `distinctUntilChanged()` + `takeUntil()`), and router navigation events (`NavigationEnd`).
+- **RxJS 7** is reserved strictly for asynchronous HTTP streams (`HttpClient`), functional interceptor pipelines (`jwtInterceptor`, `errorInterceptor`, `mockInterceptor`), debounced search (`Subject` + `debounceTime(350)` + `distinctUntilChanged()` + `takeUntilDestroyed(this.destroyRef)`), and router navigation events (`NavigationEnd` + `takeUntilDestroyed(this.destroyRef)`).
 
 ### HTTP Interceptor Chain
 

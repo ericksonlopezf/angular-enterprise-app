@@ -48,19 +48,19 @@ The repository currently includes two test file naming patterns across `src/app/
 
 1. **Full Angular + Vitest Suite (`npx ng test --watch=false` / `npm test`)**:
    - Uses Angular's `@angular/build:unit-test` builder (`angular.json`).
-   - Executes **all 8 test files** across `*.spec.ts` and `*.test.ts`:
+   - Executes **all 8 test files** (`49` test cases total across `*.spec.ts` and `*.test.ts`, all written with Vitest):
      - `src/app/app.spec.ts` (2 tests)
      - `src/app/core/auth/auth.service.spec.ts` (15 tests)
      - `src/app/core/guards/guards.spec.ts` (6 tests)
      - `src/app/core/interceptors/http.interceptors.spec.ts` (5 tests)
      - `src/app/core/services/toast.service.spec.ts` (13 tests)
      - `src/app/core/services/enterprise-api.test.ts` (4 tests)
-     - `src/app/features/dashboard/dashboard.component.spec.ts`
-     - `src/app/features/products/list/products-list.component.spec.ts`
+     - `src/app/features/dashboard/dashboard.component.spec.ts` (2 tests)
+     - `src/app/features/products/list/products-list.component.spec.ts` (2 tests)
 2. **Standalone Vitest Coverage Suite (`npm run test:coverage` / `ci.yml`)**:
    - Runs `vitest run --coverage` using `vitest.config.ts` (`jsdom`, `@vitest/coverage-v8`, `text` + `lcov` reporters).
    - `vitest.config.ts` explicitly scopes execution to `include: ['src/**/*.test.ts']` (excluding `*.spec.ts`), so `npm run test:coverage` runs the `enterprise-api.test.ts` contract suite (4 tests) and generates `coverage/`.
-   - **Operational note**: To verify full component/service/guard/interceptor test coverage locally before opening a PR, run **both** `npx ng test --watch=false` and `npm run test:coverage`.
+   - **Operational note**: `vitest.config.ts` retains an older comment describing `*.spec.ts` as Jasmine/Karma, though all `7` `*.spec.ts` suites (`45` tests) use Vitest (`import { vi } from 'vitest'`). To verify full component/service/guard/interceptor test coverage locally before opening a PR, run **both** `npx ng test --watch=false` and `npm run test:coverage`.
 
 ---
 
